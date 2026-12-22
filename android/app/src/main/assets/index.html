@@ -1,0 +1,564 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QBClub Voice Forge 26.2.3</title>
+
+<style>
+*{box-sizing:border-box}
+:root{
+--bg:#090b10;
+--panel:#11151e;
+--panel2:#171d29;
+--orange:#ff8a32;
+--cyan:#35d8e8;
+--text:#f1f3f8;
+--muted:#8993a5;
+--border:#252d3b;
+}
+body{
+margin:0;
+background:var(--bg);
+color:var(--text);
+font-family:Arial,sans-serif;
+}
+header{
+padding:22px;
+border-bottom:1px solid var(--border);
+background:#0d1017;
+}
+.logo{
+font-size:23px;
+font-weight:800;
+letter-spacing:1px;
+}
+.logo span{color:var(--orange)}
+.subtitle{
+color:var(--muted);
+font-size:12px;
+margin-top:6px;
+}
+.status{
+margin-top:15px;
+font-size:12px;
+color:var(--cyan);
+}
+nav{
+display:flex;
+gap:8px;
+padding:12px;
+overflow-x:auto;
+border-bottom:1px solid var(--border);
+}
+nav button{
+white-space:nowrap;
+background:var(--panel);
+color:var(--muted);
+border:1px solid var(--border);
+padding:11px 14px;
+border-radius:9px;
+}
+nav button.active{
+color:var(--orange);
+border-color:var(--orange);
+}
+main{
+padding:16px;
+max-width:850px;
+margin:auto;
+}
+section{display:none}
+section.active{display:block}
+h2{
+font-size:19px;
+margin:12px 0 18px;
+}
+.card{
+background:var(--panel);
+border:1px solid var(--border);
+border-radius:13px;
+padding:16px;
+margin-bottom:14px;
+}
+label{
+display:block;
+font-size:12px;
+color:var(--muted);
+margin:14px 0 7px;
+}
+input,select,textarea{
+width:100%;
+background:var(--panel2);
+color:var(--text);
+border:1px solid var(--border);
+border-radius:8px;
+padding:12px;
+outline:none;
+font-size:14px;
+}
+textarea{
+min-height:100px;
+resize:vertical;
+}
+input:focus,select:focus,textarea:focus{
+border-color:var(--cyan);
+}
+button{
+cursor:pointer;
+}
+.action{
+background:var(--orange);
+color:#17100a;
+border:0;
+border-radius:8px;
+padding:12px 16px;
+font-weight:bold;
+margin-top:12px;
+}
+.secondary{
+background:var(--panel2);
+color:var(--cyan);
+border:1px solid var(--border);
+border-radius:8px;
+padding:10px 13px;
+margin:5px 4px 0 0;
+}
+.danger{color:#ff7777}
+.range-value{
+color:var(--cyan);
+float:right;
+}
+.voice-item{
+background:var(--panel2);
+padding:13px;
+border-radius:9px;
+margin:9px 0;
+border:1px solid var(--border);
+}
+.voice-name{font-weight:bold}
+.voice-info{
+font-size:11px;
+color:var(--muted);
+margin-top:5px;
+}
+.empty{
+color:var(--muted);
+font-size:13px;
+padding:12px 0;
+}
+.small{
+font-size:11px;
+color:var(--muted);
+line-height:1.5;
+}
+footer{
+text-align:center;
+padding:25px;
+color:#596273;
+font-size:11px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">QB<span>CLUB</span> / VOICE FORGE</div>
+<div class="subtitle">VOICE CREATION ENVIRONMENT · 26.2.3</div>
+<div class="status" id="engineStatus">● Проверка голосового движка...</div>
+</header>
+
+<nav>
+<button class="active" onclick="showPage('overview',this)">OVERVIEW</button>
+<button onclick="showPage('builder',this)">VOICE BUILDER</button>
+<button onclick="showPage('library',this)">VOICE LIBRARY</button>
+<button onclick="showPage('tools',this)">VOICE TOOLS</button>
+</nav>
+
+<main>
+
+<section id="overview" class="active">
+<h2>OVERVIEW</h2>
+
+<div class="card">
+<h3>Добро пожаловать в Voice Forge</h3>
+<p class="small">
+Создавай голосовые профили, тестируй доступные голоса
+и управляй собственной библиотекой.
+</p>
+</div>
+
+<div class="card">
+<div class="small">VOICE ENGINE</div>
+<h3 id="engineName">Проверка...</h3>
+<div class="small" id="voiceCount">Голоса не загружены</div>
+<button class="secondary" onclick="refreshVoices()">ОБНОВИТЬ ГОЛОСА</button>
+</div>
+
+<div class="card">
+<div class="small">SAVED PROFILES</div>
+<h2 id="profileCount">0</h2>
+<div class="small">Сохранённые голосовые профили</div>
+</div>
+</section>
+
+<section id="builder">
+<h2>VOICE BUILDER</h2>
+
+<div class="card">
+<label>Название нового голоса</label>
+<input id="voiceTitle" placeholder="Например, QB Dmitri">
+
+<label>Исходный голос</label>
+<select id="sourceVoice">
+<option value="">Загрузка голосов...</option>
+</select>
+
+<label>
+Скорость
+<span class="range-value" id="speedValue">1.0</span>
+</label>
+<input id="speed" type="range" min="0.5" max="2"
+step="0.1" value="1"
+oninput="speedValue.textContent=this.value">
+
+<label>
+Высота голоса
+<span class="range-value" id="pitchValue">1.0</span>
+</label>
+<input id="pitch" type="range" min="0.5" max="2"
+step="0.1" value="1"
+oninput="pitchValue.textContent=this.value">
+
+<label>Текст для проверки</label>
+<textarea id="testText">Привет! Это тест голосового движка QBClub Voice Forge.</textarea>
+
+<button class="action" onclick="testBuilder()">TEST VOICE</button>
+<button class="secondary" onclick="createProfile()">CREATE PROFILE</button>
+</div>
+
+<div class="card">
+<div class="small">
+Профиль сохраняет выбранный голос и его настройки.
+Он не создаёт новую нейросетевую модель.
+</div>
+</div>
+</section>
+
+<section id="library">
+<h2>VOICE LIBRARY</h2>
+<div id="voiceLibrary"></div>
+</section>
+
+<section id="tools">
+<h2>VOICE TOOLS</h2>
+
+<div class="card">
+<h3>Playback</h3>
+<button class="secondary" onclick="stopVoice()">STOP PLAYBACK</button>
+</div>
+
+<div class="card">
+<h3>Profile management</h3>
+<button class="secondary" onclick="exportProfiles()">EXPORT PROFILES</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">IMPORT PROFILES</button>
+<input id="importFile" type="file" accept=".json,application/json"
+style="display:none" onchange="importProfiles(event)">
+</div>
+
+<div class="card">
+<h3>Engine</h3>
+<button class="secondary" onclick="refreshVoices()">REFRESH ENGINE</button>
+<p class="small">
+Доступность голосов зависит от установленного
+движка синтеза речи Android.
+</p>
+</div>
+</section>
+
+</main>
+
+<footer>
+QBCLUB · VOICE FORGE · VERSION 26.2.3
+</footer>
+
+<script>
+const STORAGE_KEY="qb_voice_forge_2623";
+
+let voices=[];
+let profiles=[];
+
+function loadProfiles(){
+try{
+profiles=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+if(!Array.isArray(profiles))profiles=[];
+}catch(e){profiles=[]}
+renderLibrary();
+}
+
+function saveProfiles(){
+localStorage.setItem(STORAGE_KEY,JSON.stringify(profiles));
+renderLibrary();
+}
+
+function showPage(id,button){
+document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+button.classList.add("active");
+}
+
+function refreshVoices(){
+const status=document.getElementById("engineStatus");
+const select=document.getElementById("sourceVoice");
+
+voices=[];
+select.innerHTML="";
+
+if(window.VoiceForge){
+try{
+if(VoiceForge.isReady()){
+voices=JSON.parse(VoiceForge.getVoices()||"[]");
+}
+}catch(e){
+console.error(e);
+}
+}
+
+if(voices.length===0 && window.speechSynthesis){
+try{
+voices=window.speechSynthesis.getVoices().map(v=>({
+name:v.name,
+locale:v.lang,
+quality:0,
+browserVoice:true
+}));
+}catch(e){}
+}
+
+if(voices.length===0){
+status.textContent="● Голоса не найдены";
+document.getElementById("engineName").textContent="Нет доступных голосов";
+document.getElementById("voiceCount").textContent="0 голосов";
+select.innerHTML='<option value="">Нет доступных голосов</option>';
+}else{
+status.textContent="● Голосовой движок доступен";
+document.getElementById("engineName").textContent=
+window.VoiceForge?"Android TTS":"Browser TTS";
+document.getElementById("voiceCount").textContent=
+voices.length+" доступных голосов";
+
+voices.forEach((voice,index)=>{
+const option=document.createElement("option");
+option.value=String(index);
+option.textContent=voice.name+" ("+voice.locale+")";
+select.appendChild(option);
+});
+}
+
+updateProfileCount();
+}
+
+function speakText(text,voiceName,speed,pitch){
+if(!text.trim())return;
+
+if(window.VoiceForge){
+try{
+if(VoiceForge.isReady()){
+VoiceForge.speak(
+text,
+voiceName,
+Number(speed),
+Number(pitch)
+);
+return;
+}
+}catch(e){
+console.error(e);
+}
+}
+
+if(window.speechSynthesis){
+const voice=voices.find(v=>v.name===voiceName);
+const utterance=new SpeechSynthesisUtterance(text);
+utterance.rate=Number(speed);
+utterance.pitch=Number(pitch);
+
+if(voice && voice.browserVoice){
+utterance.voice=window.speechSynthesis.getVoices()
+.find(v=>v.name===voiceName)||null;
+}
+
+window.speechSynthesis.cancel();
+window.speechSynthesis.speak(utterance);
+}
+}
+
+function testBuilder(){
+const index=Number(document.getElementById("sourceVoice").value);
+const voice=voices[index];
+
+if(!voice){
+alert("Сначала выбери доступный голос.");
+return;
+}
+
+speakText(
+document.getElementById("testText").value,
+voice.name,
+document.getElementById("speed").value,
+document.getElementById("pitch").value
+);
+}
+
+function createProfile(){
+const index=Number(document.getElementById("sourceVoice").value);
+const voice=voices[index];
+const title=document.getElementById("voiceTitle").value.trim();
+
+if(!voice){
+alert("Выбери исходный голос.");
+return;
+}
+
+if(!title){
+alert("Введи название профиля.");
+return;
+}
+
+const profile={
+id:Date.now(),
+title:title,
+source:voice.name,
+locale:voice.locale,
+speed:Number(document.getElementById("speed").value),
+pitch:Number(document.getElementById("pitch").value),
+created:new Date().toISOString()
+};
+
+profiles.push(profile);
+saveProfiles();
+
+alert("Профиль успешно создан!");
+}
+
+function renderLibrary(){
+const container=document.getElementById("voiceLibrary");
+container.innerHTML="";
+
+if(profiles.length===0){
+container.innerHTML='<div class="empty">Библиотека пока пуста. Создай первый профиль в VOICE BUILDER.</div>';
+}else{
+profiles.forEach(profile=>{
+const item=document.createElement("div");
+item.className="voice-item";
+
+const name=document.createElement("div");
+name.className="voice-name";
+name.textContent=profile.title;
+
+const info=document.createElement("div");
+info.className="voice-info";
+info.textContent=
+profile.source+" · "+profile.locale+
+" · Speed "+profile.speed+
+" · Pitch "+profile.pitch;
+
+const test=document.createElement("button");
+test.className="secondary";
+test.textContent="TEST";
+test.onclick=()=>speakText(
+"Привет! Это голосовой профиль "+profile.title,
+profile.source,
+profile.speed,
+profile.pitch
+);
+
+const remove=document.createElement("button");
+remove.className="secondary danger";
+remove.textContent="DELETE";
+remove.onclick=()=>{
+if(confirm("Удалить профиль "+profile.title+"?")){
+profiles=profiles.filter(p=>p.id!==profile.id);
+saveProfiles();
+}
+};
+
+item.append(name,info,test,remove);
+container.appendChild(item);
+});
+}
+
+updateProfileCount();
+}
+
+function updateProfileCount(){
+document.getElementById("profileCount").textContent=profiles.length;
+}
+
+function stopVoice(){
+if(window.VoiceForge){
+try{VoiceForge.stop()}catch(e){}
+}
+if(window.speechSynthesis){
+window.speechSynthesis.cancel();
+}
+}
+
+function exportProfiles(){
+const data=JSON.stringify(profiles,null,2);
+const blob=new Blob([data],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="QB_Voice_Profiles.json";
+a.click();
+URL.revokeObjectURL(url);
+}
+
+function importProfiles(event){
+const file=event.target.files[0];
+if(!file)return;
+
+const reader=new FileReader();
+
+reader.onload=()=>{
+try{
+const imported=JSON.parse(reader.result);
+
+if(!Array.isArray(imported)){
+throw new Error("Invalid format");
+}
+
+const valid=imported.filter(p=>
+p && typeof p.title==="string" &&
+typeof p.source==="string"
+);
+
+profiles=profiles.concat(valid);
+saveProfiles();
+
+alert("Импорт завершён. Добавлено профилей: "+valid.length);
+}catch(e){
+alert("Ошибка: файл JSON имеет неправильный формат.");
+}
+
+event.target.value="";
+};
+
+reader.readAsText(file);
+}
+
+if(window.speechSynthesis){
+window.speechSynthesis.onvoiceschanged=refreshVoices;
+}
+
+loadProfiles();
+refreshVoices();
+setTimeout(refreshVoices,1500);
+</script>
+
+</body>
+</html>
